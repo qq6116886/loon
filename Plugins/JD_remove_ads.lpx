@@ -1,0 +1,40 @@
+#!name=京东去广告
+#!desc=移除京东开屏广告，精简我的页面产品推广。
+#!openUrl=https://apps.apple.com/app/id414245413
+#!author=RuCu6[https://github.com/RuCu6], Maasea[https://github.com/Maasea]
+#!tag=去广告
+#!system=
+#!system_version=
+#!loon_version=3.5.1(998)
+#!homepage=https://hub.kelee.one
+#!icon=https://raw.githubusercontent.com/qq6116886/loon/main/Icons/JD.png
+#!date=2026-10-02 13:57:49
+
+
+[Argument]
+jd_search_promo = switch, true, tag = 搜索与推荐拦截, desc = 拦截搜索框热词、站点拉取与统一推荐
+jd_basic_config = switch, true, tag = 基础配置精简, desc = 关闭消息监控与 HTTPDNS
+jd_splash = switch, true, tag = 开屏广告, desc = 移除开屏广告（start/welcomeHome）
+jd_popup = switch, true, tag = 弹窗广告, desc = 移除弹窗层广告（deliverLayer）
+jd_home = switch, true, tag = 首页精简, desc = 精简首页标签信息（getTabHomeInfo）
+jd_order = switch, true, tag = 订单页精简, desc = 精简我的订单与订单跟踪推广
+jd_profile = switch, true, tag = 我的页面精简, desc = 精简我的页面产品推广（personinfoBusiness）
+
+[Rule]
+# AND, ((PROTOCOL, TCP), (DOMAIN, api.m.jd.com)), REJECT-NO-DROP // 会导致商品评价无法查看
+URL-REGEX, "^http:\/\/\w{32}\.jddebug\.com\/diagnose\?", REJECT
+
+[Rewrite]
+request if ${jd_search_promo} == true && ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(searchBoxWord|stationPullService|uniformRecommend[06])/i then reject_dict(200)
+
+response if ${jd_basic_config} == true && ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=basicConfig/i then response.json.replace(["data.JDMessage.socketmonitor.isSocketEstablishedAhead", "data.JDMessage.socketmonitor.isSocketReport", "data.JDHttpToolKit.httpdns.httpdns"], [0, 0, 0])
+
+[Script]
+response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(start|welcomeHome)/i then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/JD_remove_ads.js") with enable=${jd_splash}, tag="移除京东开屏广告", requires_body=true
+response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(deliverLayer)/i then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/JD_remove_ads.js") with enable=${jd_popup}, tag="移除京东弹窗广告", requires_body=true
+response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(getTabHomeInfo)/i then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/JD_remove_ads.js") with enable=${jd_home}, tag="精简京东首页", requires_body=true
+response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(myOrderInfo|orderTrackBusiness)/i then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/JD_remove_ads.js") with enable=${jd_order}, tag="精简京东订单页", requires_body=true
+response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(personinfoBusiness)/i then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/JD_remove_ads.js") with enable=${jd_profile}, tag="精简京东我的页面", requires_body=true
+
+[MitM]
+hostname=api.m.jd.com

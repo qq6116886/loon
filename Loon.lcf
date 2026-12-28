@@ -1,0 +1,141 @@
+# qq 自用 Loon 完整配置
+# 依据 2026-12-26 手机当前 default.lcf 整理：完整本地规则、远程规则、插件、策略组、筛选器和 MITM 域名。
+# [Rewrite]、[Script]、[Host] 在当前配置中为空，相关重写和脚本由 [Plugin] 中的插件提供。
+# 插件、规则和脚本托管在本公开仓库，地址指向仓库 raw 链接；缺失文件仍保留上游地址。
+# 个人节点、订阅链接、MITM 证书和密钥未写入公开仓库，导入后自行添加订阅并生成、安装和信任证书。
+
+[General]
+ip-mode = v4-only
+ipv6-vif = off
+dns-server = system
+sni-sniffing = true
+disable-stun = true
+dns-reject-mode = LoopbackIP
+domain-reject-mode = DNS
+udp-fallback-mode = REJECT
+wifi-access-http-port = 7222
+wifi-access-socks5-port = 7221
+allow-wifi-access = false
+interface-mode = auto
+test-timeout = 5
+disconnect-on-policy-change = false
+internet-test-url = http://connectivitycheck.platform.hicloud.com/generate_204
+proxy-test-url = http://www.gstatic.com/generate_204
+resource-parser = https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/sub-store-parser.loon.min.js
+skip-proxy = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local,e.crashlynatics.com
+bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
+
+[Proxy]
+# 个人节点未写入公开仓库，导入后自行添加。
+
+[Remote Proxy]
+# 个人订阅未写入公开仓库，导入后自行添加订阅。
+
+[Remote Filter]
+香港节点 = NameRegex, FilterKey = "^(?=.*((?i)🇭🇰|香港|(\b(HK|HKG|Hong)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+台湾节点 = NameRegex, FilterKey = "^(?=.*((?i)🇹🇼|台湾|(\b(TW|TWN|Tai|Taiwan)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+日本节点 = NameRegex, FilterKey = "^(?=.*((?i)🇯🇵|日本|川日|东京|大阪|泉日|埼玉|(\b(JP|JPN|Japan)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+韩国节点 = NameRegex, FilterKey = "^(?=.*((?i)🇰🇷|韩国|韓|首尔|(\b(KR|KOR|Korea)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+新国节点 = NameRegex, FilterKey = "^(?=.*((?i)🇸🇬|新加坡|狮|(\b(SG|SGP|Singapore)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+美国节点 = NameRegex, FilterKey = "^(?=.*((?i)🇺🇸|美国|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|(\b(US|USA|United States)(\d+)?\b)))(?!.*((?i)回国|校园|游戏|🎮|(\b(GAME)\b))).*$"
+游戏节点 = NameRegex, FilterKey = "^(?=.*((?i)游戏|🎮|(\b(GAME)(\d+)?\b)))(?!.*((?i)回国|校园)).*$"
+全球节点 = NameRegex, FilterKey = "^(?=.*(.))(?!.*((?i)群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|邀请|好友|失联|(\b(USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic)(\d+)?\b|(\d{4}-\d{2}-\d{2}|\dG)))).*$"
+
+[Proxy Group]
+# 手动策略组
+香港手动策略 = select,香港节点, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/HK_256.png
+台湾手动策略 = select,台湾节点, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/TW_256.png
+日本手动策略 = select,日本节点, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/JP_256.png
+韩国手动策略 = select,韩国节点, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/KR_256.png
+新国手动策略 = select,新国节点, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/SG_256.png
+美国手动策略 = select,美国节点, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/US_256.png
+游戏手动策略 = select,游戏节点, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/Game_256.png
+全球手动策略 = select,全球节点, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/Global_256.png
+# --------------------------------
+# 时延优选策略组
+香港时延优选 = url-test,香港节点,interval = 60,tolerance = 50, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/HK_256.png
+台湾时延优选 = url-test,台湾节点,interval = 60,tolerance = 50, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/TW_256.png
+日本时延优选 = url-test,日本节点,interval = 60,tolerance = 50, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/JP_256.png
+韩国时延优选 = url-test,韩国节点,interval = 60,tolerance = 50, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/KR_256.png
+新国时延优选 = url-test,新国节点,interval = 60,tolerance = 50, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/SG_256.png
+美国时延优选 = url-test,美国节点,interval = 60,tolerance = 50, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/US_256.png
+# --------------------------------
+# 兜底策略后备
+兜底后备策略 = fallback,香港时延优选,台湾时延优选,日本时延优选,韩国时延优选,新国时延优选,美国时延优选,interval = 60,max-timeout = 2000, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/Global_256.png
+
+[Rule]
+DOMAIN-SUFFIX,ad.wx.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-KEYWORD,wxadpobcos,REJECT
+DOMAIN-SUFFIX,pgdt.gtimg.cn,REJECT
+DOMAIN-SUFFIX,wxsmw.wxs.qq.com,REJECT
+DOMAIN-SUFFIX,wxa.wxs.qq.com,REJECT
+DOMAIN-SUFFIX,wximg.wxs.qq.com,REJECT
+DOMAIN-SUFFIX,wxmini-resource.hortorgames.com,REJECT
+DOMAIN-SUFFIX,google.com,全球手动策略
+DOMAIN-SUFFIX,googleapis.com,全球手动策略
+DOMAIN-SUFFIX,gstatic.com,全球手动策略
+DOMAIN-SUFFIX,googleusercontent.com,全球手动策略
+DOMAIN-KEYWORD,google,全球手动策略
+DOMAIN-SUFFIX,qq6116886.eu.cc,全球手动策略
+DOMAIN-SUFFIX,tailscale.com,DIRECT
+DOMAIN,wxsmw.wxs.qq.com,REJECT
+DOMAIN,wxa.wxs.qq.com,REJECT
+URL-REGEX,"^https://wximg.wxs.qq.com/141/20204/snscosdownload/SZ/reserved/69165fd1000292d92a0385aa41971c150000008d00004eec",REJECT
+URL-REGEX,"^https://wximg.wxs.qq.com/141/20204/snscosdownload/SZ/reserved/69165fd1000292d92a0385aa41971c150000008d00004eec\?.*",REJECT
+DOMAIN,wxmini-resource.hortorgames.com,REJECT
+URL-REGEX,"^https://wxmini-resource.hortorgames.com/.*(js|png|jpg|gif|svg)\?.*ad.*",REJECT
+URL-REGEX,"^https://wxmini-resource.hortorgames.com/.*snscosdownload/.*",REJECT
+URL-REGEX,"^https://wxmini-resource.hortorgames.com/.*(ad|advert|ads|推广|广告|banner|pop).*",REJECT
+DOMAIN,wximg.wxs.qq.com,REJECT
+URL-REGEX,"^https://wximg.wxs.qq.com/.*snscosdownload/.*,",REJECT
+URL-REGEX,"^https://wximg.wxs.qq.com/.*(ad|advert|ads|推广|广告|banner)",REJECT
+# Local Rule
+# Type:DOMAIN-SUFFIX,DOMAIN,DOMAIN-KEYWORD,USER-AGENT,URL-REGEX,IP-CIDR,IP-CIDR6,IP-ASN
+# Strategy:DIRECT,Proxy,REJECT
+# Options:no-resolve(no-resolve(only for cidr))
+# IP-CIDR, 192.168.0.0/16, DIRECT
+# IP-CIDR, 10.0.0.0/8, DIRECT
+# IP-CIDR, 172.16.0.0/12, DIRECT
+# IP-CIDR, 127.0.0.0/8, DIRECT
+# 配置文件已自带远程GEOIP, cn, DIRECT规则，请勿在此添加
+# 请勿修改远程CN REGION规则的排序甚至删除
+FINAL,全球手动策略
+
+[Remote Rule]
+https://raw.githubusercontent.com/qq6116886/loon/main/Rules/Telegram.lsr, policy=兜底后备策略, tag=Telegram, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Rules/TikTok.lsr, policy=新国手动策略, tag=TikTok, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Rules/AI.lsr, policy=美国手动策略, tag=AI, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Rules/SpeedtestInternational.lsr, policy=全球手动策略, tag=Speedtest Intl, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Rules/LAN_SPLITTER.lsr, policy=DIRECT, tag=LAN, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Rules/REGION_SPLITTER.lsr, policy=DIRECT, tag=CN REGION, enabled=true
+
+[Host]
+
+[Rewrite]
+
+[Script]
+
+[Plugin]
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/WexinMiniPrograms_Remove_ads.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/1.1.1.1.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/TXDocs_remove_ads.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/Taobao_remove_ads.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/JD_remove_ads.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/youtube_gholts.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/Bilibili_remove_ads.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/12306_remove_ads.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/FleaMarket_remove_ads.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/HKDouYin_remove_ads.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/KuaiShou_remove_ads.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/Block_HTTPDNS.lpx, pin=true, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/BlockAdvertisers.lpx, pin=true, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/Prevent_DNS_Leaks.lpx, policy=兜底后备策略, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/Node_detection_tool.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/BoxJs.lpx, policy=兜底后备策略, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/Sub-Store.lpx, policy=兜底后备策略, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/Script-Hub.lpx, policy=兜底后备策略, enabled=true
+
+[Mitm]
+hostname = wxsmw.wxs.qq.com,wxa.wxs.qq.com,wximg.wxs.qq.com,wxmini-resource.hortorgames.com
+skip-server-cert-verify = true

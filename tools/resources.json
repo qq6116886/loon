@@ -1,0 +1,26 @@
+[
+  {
+    "path": "Plugins/youtube_gholts.lpx",
+    "url": "https://rucu6.pages.dev/Plugins/youtube_gholts.lpx"
+  },
+  {
+    "path": "Scripts/sub-store-parser.loon.min.js",
+    "url": "https://raw.githubusercontent.com/sub-store-org/Sub-Store/release/sub-store-parser.loon.min.js"
+  },
+  {
+    "path": "Scripts/youtube/key_gholts.js",
+    "url": "https://rucu6.pages.dev/Scripts/youtube/key_gholts.js"
+  },
+  {
+    "path": "Scripts/youtube/request_gholts.js",
+    "url": "https://rucu6.pages.dev/Scripts/youtube/request_gholts.js"
+  },
+  {
+    "path": "Scripts/youtube/response_gholts.js",
+    "url": "https://rucu6.pages.dev/Scripts/youtube/response_gholts.js"
+  },
+  {
+    "path": "Scripts/youtube/ump_gholts.js",
+    "url": "https://rucu6.pages.dev/Scripts/youtube/ump_gholts.js"
+  }
+]
