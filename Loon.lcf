@@ -123,7 +123,8 @@ https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/TXDocs_remove_ads.
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/Taobao_remove_ads.lpx, enabled=true
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/JD_remove_ads.lpx, enabled=true
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/youtube_gholts.lpx, enabled=true
-https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/Bilibili_remove_ads.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/Bilibili_remove_ads.lpx, enabled=false
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/bilibiliEx.lpx, enabled=true
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/12306_remove_ads.lpx, enabled=true
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/FleaMarket_remove_ads.lpx, enabled=true
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/HKDouYin_remove_ads.lpx, enabled=true
