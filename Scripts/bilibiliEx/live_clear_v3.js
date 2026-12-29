@@ -57,9 +57,9 @@ function danmuInfoEmpty() {
 function historyEmpty() {
 	sendJson({
 		code: 0,
-		message: "0",
-		ttl: 1,
-		data: { room: [], admin: [], room_hot: [] },
+		data: { admin: [], room: [] },
+		message: "",
+		msg: "",
 	});
 }
 
