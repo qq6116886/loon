@@ -8,6 +8,7 @@ const ARGUMENT_NAME = "进入直播间自动清屏";
 
 function isEnabled() {
 	const value = typeof $argument === "object" && $argument ? $argument[ARGUMENT_NAME] : undefined;
+	if (value === undefined || value === null) return true;
 	if (value === true || value === 1) return true;
 	if (typeof value === "string") {
 		const text = value.trim().toLowerCase();
