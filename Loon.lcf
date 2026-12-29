@@ -64,6 +64,9 @@ bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,1
 兜底后备策略 = fallback,香港时延优选,台湾时延优选,日本时延优选,韩国时延优选,新国时延优选,美国时延优选,interval = 60,max-timeout = 2000, img-url = https://raw.githubusercontent.com/qq6116886/loon/main/Icons/Global_256.png
 
 [Rule]
+DOMAIN-SUFFIX,chat.bilibili.com,REJECT
+DOMAIN-SUFFIX,chat.biliapi.com,REJECT
+DOMAIN-SUFFIX,chat.biliapi.net,REJECT
 DOMAIN-SUFFIX,apple.com,DIRECT
 DOMAIN-SUFFIX,mzstatic.com,DIRECT
 DOMAIN-SUFFIX,akamaihd.net,DIRECT
