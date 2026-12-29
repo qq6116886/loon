@@ -3,7 +3,7 @@
 #!author=RuCu6
 #!icon=https://raw.githubusercontent.com/qq6116886/loon/main/Icons/KuaiShou_256.png
 #!tag=签到
-#!date=2026-12-28 15:27
+#!date=2026-12-29 08:50
 #!loon_version=3.5.1(978)
 
 [Argument]
@@ -11,5 +11,5 @@ cookie1=input, none, tag=账号1 Cookie, desc=粘贴完整快手 Cookie（含 ku
 cookie2=input, none, tag=账号2 Cookie, desc=粘贴第二个账号的完整快手 Cookie（含 kuaishou.api_st）；只用一个账号就保持 none
 
 [Script]
-cron "0 8 * * *" then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/kuaishou/ks_daily_v4.js", {${cookie1}, ${cookie2}}) with enable=true, tag="快手每日签到", timeout=180
-cron "5 8 * * *" then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/kuaishou/ks_daily_v4.js", {${cookie1}, ${cookie2}}) with enable=true, tag="快手开宝箱", timeout=180
+cron "0 8 * * *" then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/kuaishou/ks_daily_v5.js", {${cookie1}, ${cookie2}}) with enable=true, tag="快手每日签到", timeout=180
+cron "5 8 * * *" then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/kuaishou/ks_daily_v5.js", {${cookie1}, ${cookie2}}) with enable=true, tag="快手开宝箱", timeout=180
