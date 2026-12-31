@@ -1,6 +1,6 @@
 # qq 自用 Loon 完整配置
 # 依据 2026-12-26 手机当前 default.lcf 整理：完整本地规则、远程规则、插件、策略组、筛选器和 MITM 域名。
-# [Rewrite]、[Script]、[Host] 在当前配置中为空，相关重写和脚本由 [Plugin] 中的插件提供。
+# [Rewrite]、[Host] 为空；快手 Cookie 抓取与每日签到两条远程脚本在下方对应段落。
 # 插件、规则和脚本托管在本公开仓库，地址指向仓库 raw 链接；缺失文件仍保留上游地址。
 # 个人节点、订阅链接、MITM 证书和密钥未写入公开仓库，导入后自行添加订阅并生成、安装和信任证书。
 
@@ -119,10 +119,12 @@ https://raw.githubusercontent.com/qq6116886/loon/main/Rules/REGION_SPLITTER.lsr,
 [Rewrite]
 
 [Script]
+response if ${url} ~= /^https?:\/\/(?:apissl\.ksapisrv\.com|apissl\.gifshow\.com|az[\w-]*\.ksapisrv\.com|az[\w-]*\.gifshow\.com|nebula\.kuaishou\.com|encourage\.kuaishou\.com)\/rest\// then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/kuaishou/ks_cookie_v2.js") with tag="快手Cookie抓取", timeout=10
+cron "0 8 * * *" then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/kuaishou/ks_sign_v6.js") with tag="快手每日签到", timeout=180
 
 [Plugin]
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/bilibiliEx.lpx, enabled=true
-https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/kuaishou_cookie.lpx, enabled=true
+https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/kuaishou_cookie.lpx, enabled=false
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/kuaishou_daily.lpx, enabled=false
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/WexinMiniPrograms_Remove_ads.lpx, enabled=true
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/1.1.1.1.lpx, enabled=true
@@ -144,5 +146,5 @@ https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/Sub-Store.lpx, pol
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/Script-Hub.lpx, policy=兜底后备策略, enabled=true
 
 [Mitm]
-hostname = wxsmw.wxs.qq.com,wxa.wxs.qq.com,wximg.wxs.qq.com,wxmini-resource.hortorgames.com
+hostname = wxsmw.wxs.qq.com,wxa.wxs.qq.com,wximg.wxs.qq.com,wxmini-resource.hortorgames.com,nebula.kuaishou.com,encourage.kuaishou.com,apissl.ksapisrv.com,apissl.gifshow.com,az*-api.ksapisrv.com,az*-api-idc.ksapisrv.com,az*-api-js.gifshow.com
 skip-server-cert-verify = true
