@@ -13,6 +13,8 @@
   const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 ksNebula/14.9.21.4453 ISLP/0 KDT/PHONE NetType/WIFI locale/zh-Hans WebViewType/WK";
   const KWAI_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Kwai/12.10.10.9023 ISLP/0 StatusHT/47 KDT/PHONE ISDM/0 TitleHT/44 NetType/WIFI ICFO/0 locale/zh-Hans CT/0 Yoda/3.0.5 ISLB/0 CoIS/2 ISLM/0 WebViewType/WK BHT/102 AZPREFIX/az4";
   const H5_REF = "https://encourage.kuaishou.com/kwai/calendar?layoutType=4&source=card";
+  const APP_REF = "https://encourage.kuaishou.com/kwai/task?layoutType=4&source=pendant&hyId=encourage_earning";
+  const TASK_URL = HOST_ENCOURAGE + "/rest/wd/encourage/task/list?searchWidgetStatus=false&rankWidgetStatus=false&source=pendant&encourageDesktopWidgetStatus=false";
   const R = { OK: 1, NET: 2, SIG_FAIL: 50, SIGNED_TODAY: 102006 };
 
   function notify(title, sub, body) {
@@ -344,12 +346,18 @@
 
   // ---------- 快手 App 任务中心（H5 上下文）流程 ----------
   // H5 Cookie 来自 encourage.kuaishou.com 页面请求（含 kuaishou.h5_st / token），沿用 App 的 UA，不强制 kpn
+  function appCookie(acc) {
+    // App 任务中心（encourage）只认 kpn=KUAISHOU；抓取时统一改成了 KUAISHOU_NEBULA，这里还原
+    const jar = parseCookie(acc.h5 || acc.c || "");
+    jar.kpn = "KUAISHOU";
+    return cookieHeader(jar);
+  }
   async function h5Call(acc, method, url, o) {
     o = o || {};
     const headers = {
-      Cookie: acc.h5,
+      Cookie: appCookie(acc),
       "User-Agent": acc.ua || KWAI_UA,
-      Referer: o.referer || H5_REF,
+      Referer: o.referer || APP_REF,
       Accept: "application/json, text/plain, */*",
       "Accept-Language": "zh-CN,zh;q=0.9",
     };
@@ -367,7 +375,7 @@
   }
   async function h5Today(acc) {
     // 1) 任务列表：taskId 20022「连续签到14天」extra.todaySigned 最准
-    const t = await h5Call(acc, "GET", HOST_ENCOURAGE + "/rest/wd/encourage/task/list?layoutType=4");
+    const t = await h5Call(acc, "GET", TASK_URL);
     if (t.json && Number(t.json.result) === R.OK) {
       const list = ((t.json.data || {}).dailyTasks || {}).taskList || [];
       const task = list.find((x) => x && Number(x.taskId) === 20022);
@@ -387,7 +395,7 @@
     return { ok: true, signed: !!(today && Number(today.status) === 2), day: null, amount: null };
   }
   async function h5SignReport(acc) {
-    const r = await h5Call(acc, "GET", HOST_NEBULA + "/rest/wd/encourage/unionTask/signIn/report?source=cash");
+    const r = await h5Call(acc, "GET", HOST_NEBULA + "/rest/wd/encourage/unionTask/signIn/report");
     if (!r.json) return { ok: false, why: "HTTP " + r.status + " 非 JSON" };
     const code = Number(r.json.result);
     if (code === R.SIGNED_TODAY) return { ok: true, already: true, msg: plain(r.json.msg || r.json.error_msg || "今日已签到") };
@@ -416,17 +424,23 @@
     const label = acc.label;
     const res = { label, sign: null, box: null, via: "h5" };
     if (mode !== "box") {
-      // 直接提交签到，由服务端权威判定 result=1 成功 / 102006 今日已签，避免本地状态字段误判
-      const rep = await h5SignReport(acc);
-      if (rep.ok && rep.already) {
-        res.sign = { state: "signed", msg: rep.msg };
-        console.log("[KS] " + label + " 今日已签到：" + rep.msg);
-      } else if (!rep.ok) {
-        res.sign = { state: "fail", why: rep.why };
-        console.log("[KS] " + label + " 签到失败：" + rep.why);
+      // 先读任务中心 taskId=20022 的 todaySigned，未签才提交 report（result=1 成功 / 102006 今日已签）
+      const st = await h5Today(acc);
+      if (st.ok && st.signed) {
+        res.sign = { state: "signed", msg: "今日已签到" + (st.day ? "（第 " + st.day + " 天）" : "") };
+        console.log("[KS] " + label + " 今日已签到" + (st.day ? "（第 " + st.day + " 天）" : ""));
       } else {
-        res.sign = { state: "ok", amount: rep.amount, msg: rep.msg };
-        console.log("[KS] " + label + " 签到成功 " + (rep.amount ? "+" + rep.amount + " 金币 " : "") + (rep.msg || ""));
+        const rep = await h5SignReport(acc);
+        if (rep.ok && rep.already) {
+          res.sign = { state: "signed", msg: rep.msg };
+          console.log("[KS] " + label + " 今日已签到：" + rep.msg);
+        } else if (!rep.ok) {
+          res.sign = { state: "fail", why: rep.why };
+          console.log("[KS] " + label + " 签到失败：" + rep.why);
+        } else {
+          res.sign = { state: "ok", amount: rep.amount, msg: rep.msg };
+          console.log("[KS] " + label + " 签到成功 " + (rep.amount ? "+" + rep.amount + " 金币 " : "") + (rep.msg || ""));
+        }
       }
     }
     if (mode !== "sign") {
