@@ -10,7 +10,7 @@
 enabled=switch, true, tag=启用Cookie抓取, desc=关闭后不再抓取快手 Cookie
 
 [Script]
-response if ${enabled} == true && ${url} ~= /^https?:\/\/(?:apissl\.ksapisrv\.com|apissl\.gifshow\.com|az[\w-]*\.ksapisrv\.com|az[\w-]*\.gifshow\.com|nebula\.kuaishou\.com|encourage\.kuaishou\.com)\/rest\// then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/kuaishou/ks_cookie_v2.js") with enable=${enabled}, tag="快手Cookie抓取", timeout=10
+response if ${url} ~=  /^https?:\/\/(?:apissl\.ksapisrv\.com|apissl\.gifshow\.com|az[\w-]*\.ksapisrv\.com|az[\w-]*\.gifshow\.com|nebula\.kuaishou\.com|encourage\.kuaishou\.com)\/rest\// then script("https://raw.githubusercontent.com/qq6116886/loon/main/Scripts/kuaishou/ks_cookie_v2.js") with enable=${enabled}, tag="快手Cookie抓取", timeout=10
 
 [MITM]
 hostname=nebula.kuaishou.com, encourage.kuaishou.com, apissl.ksapisrv.com, apissl.gifshow.com, az*-api.ksapisrv.com, az*-api-idc.ksapisrv.com, az*-api-js.gifshow.com
