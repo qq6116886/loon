@@ -124,8 +124,6 @@ cron "0 8 * * *" then script("https://raw.githubusercontent.com/qq6116886/loon/m
 
 [Plugin]
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/bilibiliEx.lpx, enabled=true
-https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/kuaishou_cookie.lpx, enabled=false
-https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/kuaishou_daily.lpx, enabled=false
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/WexinMiniPrograms_Remove_ads.lpx, enabled=true
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/1.1.1.1.lpx, enabled=true
 https://raw.githubusercontent.com/qq6116886/loon/main/Plugins/TXDocs_remove_ads.lpx, enabled=true
