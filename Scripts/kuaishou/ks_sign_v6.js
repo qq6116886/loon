@@ -170,6 +170,9 @@
       ok: true,
       signed: task.extra.todaySigned === true,
       day: Number(task.extra.todaySignInDay || 0),
+      coin: Number(task.extra.todayTotalCoinAmount || 0),
+      cash: String(task.extra.todaySignInAmount || ""),
+      periodCoin: Number(task.extra.periodTotalCoinAmount || 0),
       button: (task.button && task.button.text) || "",
     };
   }
@@ -196,16 +199,25 @@
       return { state: "fail", msg: before.why };
     }
     if (before.signed) {
-      log(acc.label + " 今日已签到（第 " + before.day + " 天）");
-      return { state: "already", day: before.day };
+      const coinText = before.coin ? " 今日金币 +" + before.coin + (before.cash ? "（" + before.cash + " 元）" : "") : "";
+      log(acc.label + " 今日已签到（第 " + before.day + " 天）" + coinText);
+      return { state: "already", day: before.day, coin: before.coin, cash: before.cash };
     }
 
     log(acc.label + " 未签到（第 " + before.day + " 天待签），提交签到");
     const rep = await request("GET", SIGN_REPORT_URL, headersOf(acc, false));
     const code = rep.json ? Number(rep.json.result) : NaN;
     if (code === CODE.SIGNED_TODAY) {
-      log(acc.label + " 今日已签到：" + plain(rep.json.msg || rep.json.error_msg || "已领取今天奖励"));
-      return { state: "already", day: before.day };
+      const again = await readSignTask(acc);
+      const coin = again.ok ? again.coin : before.coin;
+      const cash = again.ok ? again.cash : before.cash;
+      log(
+        acc.label +
+          " 今日已签到：" +
+          plain(rep.json.msg || rep.json.error_msg || "已领取今天奖励") +
+          (coin ? " 今日金币 +" + coin + (cash ? "（" + cash + " 元）" : "") : ""),
+      );
+      return { state: "already", day: again.ok ? again.day : before.day, coin: coin, cash: cash };
     }
     if (!isOk(rep)) {
       log(acc.label + " 签到提交失败：" + why(rep));
@@ -215,15 +227,20 @@
     const rw = parseReward(rep.json);
     const after = await readSignTask(acc);
     const confirmed = after.ok ? after.signed === true : null;
+    const coin = rw.amount || (after.ok ? after.coin : before.coin) || 0;
+    const cash = after.ok ? after.cash : before.cash;
+    const day = after.ok ? after.day : before.day;
     log(
       acc.label +
         " 签到成功" +
-        (rw.amount ? " +" + rw.amount + " 金币" : "") +
-        (rw.text ? "（" + rw.text + "）" : "") +
+        (coin ? " +" + coin + " 金币" : "") +
+        (cash ? "（" + cash + " 元）" : "") +
+        (day ? " 第 " + day + " 天" : "") +
+        (rw.text ? " " + rw.text : "") +
         " | 复查 todaySigned=" +
         (confirmed === null ? "读取失败" : confirmed),
     );
-    return { state: "ok", amount: rw.amount, text: rw.text, confirmed: confirmed, day: after.ok ? after.day : before.day };
+    return { state: "ok", amount: coin, cash: cash, text: rw.text, confirmed: confirmed, day: day };
   }
 
   async function doBox(acc) {
@@ -279,7 +296,7 @@
         line += "签到成功" + (s.amount ? " +" + s.amount + "金币" : "");
       } else if (s.state === "already") {
         already++;
-        line += "今日已签过";
+        line += "今日已签过" + (s.coin ? " +" + s.coin + " 金币" : "") + (s.cash ? "（" + s.cash + " 元）" : "");
       } else {
         fail++;
         line += "签到失败（" + s.msg + "）";
